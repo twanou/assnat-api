@@ -65,7 +65,7 @@ class DeputyFinderTest {
         when(assignmentRepositoryMock.findByEndDate(null)).thenReturn(List.of(assignmentPlamondon, assignmentOtherDistrict));
         when(deputyRepositoryMock.findAllById(anyList())).thenReturn(List.of(deputyPlamondon, deputyPlamondonOtherDistrict));
 
-        Optional<Assignment> assignment = this.deputyFinder.findByCompleteNameAndDistrict("Paul St-Pierre Plamondon (Camille-Laurin)");
+        Optional<Assignment> assignment = this.deputyFinder.findByCompleteNameAndDistrict("Paul St – PierrePlamondon (Camille–Laurin)");
 
         verify(errorHandlerMock).assertLessThanEquals(eq(1), eq(List.of(deputyPlamondon)), ArgumentMatchers.<Supplier<LoadingException>>any());
         verify(errorHandlerMock).assertNotNull(same(assignmentPlamondon), ArgumentMatchers.<Supplier<LoadingException>>any());

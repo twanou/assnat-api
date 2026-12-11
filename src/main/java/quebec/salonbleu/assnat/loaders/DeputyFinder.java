@@ -44,7 +44,17 @@ public class DeputyFinder implements ApplicationListener<ClearCacheEvent> {
 
     // Paul St-Pierre Plamondon (Camille-Laurin) (Nouveau format utilisé partout!?)
     public Optional<Assignment> findByCompleteNameAndDistrict(String completeName) {
-        return this.findByFilter(deputy -> Strings.CI.contains(completeName, formatCompleteNameAndDistrict(deputy)), completeName);
+        String normalizedCompleteName = normalizeName(completeName);
+        return this.findByFilter(
+                deputy -> Strings.CI.contains(normalizedCompleteName, normalizeName(formatCompleteNameAndDistrict(deputy))),
+                completeName
+        );
+    }
+
+    private String normalizeName(String value) {
+        return value == null
+                ? ""
+                : value.replaceAll("[\\s\\u002D\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]", "");
     }
 
     //M. Paul St-Pierre Plamondon
