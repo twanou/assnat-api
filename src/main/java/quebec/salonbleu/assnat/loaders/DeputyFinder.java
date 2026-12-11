@@ -34,11 +34,17 @@ public class DeputyFinder implements ApplicationListener<ClearCacheEvent> {
     private Optional<Cache> cache = Optional.empty();
 
     private static final String COMPLETE_NAME_FORMAT = "%s %s %s";
+    private static final String COMPLETE_NAME_DISTRICT_FORMAT = "%s %s (%s)";
     private static final String LAST_NAME_FORMAT = "%s %s";
 
     @Override
     public void onApplicationEvent(@Nonnull ClearCacheEvent event) {
         this.refreshCache();
+    }
+
+    // Paul St-Pierre Plamondon (Camille-Laurin) (Nouveau format utilisé partout!?)
+    public Optional<Assignment> findByCompleteNameAndDistrict(String completeName) {
+        return this.findByFilter(deputy -> Strings.CI.contains(completeName, formatCompleteNameAndDistrict(deputy)), completeName);
     }
 
     //M. Paul St-Pierre Plamondon
@@ -99,6 +105,10 @@ public class DeputyFinder implements ApplicationListener<ClearCacheEvent> {
 
     private String formatCompleteName(Deputy deputy) {
         return String.format(COMPLETE_NAME_FORMAT, deputy.getTitle(), deputy.getFirstName(), deputy.getLastName());
+    }
+
+    private String formatCompleteNameAndDistrict(Deputy deputy) {
+        return String.format(COMPLETE_NAME_DISTRICT_FORMAT, deputy.getFirstName(), deputy.getLastName(), deputy.getLastDistrict());
     }
 
     private String formatLastName(Deputy deputy) {

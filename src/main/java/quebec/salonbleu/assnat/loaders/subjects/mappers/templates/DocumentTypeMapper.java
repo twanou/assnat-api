@@ -63,13 +63,19 @@ public abstract class DocumentTypeMapper {
     }
 
     protected Optional<Assignment> findByLastName(DeputyFinder deputyFinder, String paragraphPrefix) {
+        Optional<Assignment> assignment;
         String district = StringUtils.substringBetween(paragraphPrefix, "(", ")");
         if (district != null) {
             String lastName = StringUtils.strip(StringUtils.substringBefore(paragraphPrefix, "("));
-            return deputyFinder.findByLastNameAndDistrict(lastName, district);
+            assignment = deputyFinder.findByLastNameAndDistrict(lastName, district);
         } else {
-            return deputyFinder.findByLastName(this.getDeputyLastName(paragraphPrefix));
+            assignment = deputyFinder.findByLastName(this.getDeputyLastName(paragraphPrefix));
         }
+
+        if (assignment.isEmpty()) {
+            assignment = deputyFinder.findByCompleteNameAndDistrict(paragraphPrefix);
+        }
+        return assignment;
     }
 
     private String removeDeputyName(String paragraph) {

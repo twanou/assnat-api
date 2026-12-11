@@ -20,6 +20,7 @@ import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.verify;
@@ -53,6 +54,22 @@ class DeputyFinderTest {
         verify(errorHandlerMock).assertLessThanEquals(eq(1), eq(List.of(deputyParizeau)), ArgumentMatchers.<Supplier<LoadingException>>any());
         verify(errorHandlerMock).assertNotNull(same(assignmentParizeau), ArgumentMatchers.<Supplier<LoadingException>>any());
         assertSame(assignmentParizeau, assignment.orElseThrow());
+    }
+
+    @Test
+    void findByCompleteNameAndDistrict() {
+        Deputy deputyPlamondon = Deputy.builder().id(TestUUID.ID1).firstName("Paul").lastName("St-Pierre Plamondon").lastDistrict("Camille-Laurin").build();
+        Deputy deputyPlamondonOtherDistrict = Deputy.builder().id(TestUUID.ID4).firstName("Paul").lastName("St-Pierre Plamondon").lastDistrict("Autre circonscription").build();
+        Assignment assignmentPlamondon = Assignment.builder().deputyId(TestUUID.ID1).partyId(TestUUID.ID2).districtId(TestUUID.ID3).build();
+        Assignment assignmentOtherDistrict = Assignment.builder().deputyId(TestUUID.ID4).partyId(TestUUID.ID5).districtId(TestUUID.ID6).build();
+        when(assignmentRepositoryMock.findByEndDate(null)).thenReturn(List.of(assignmentPlamondon, assignmentOtherDistrict));
+        when(deputyRepositoryMock.findAllById(anyList())).thenReturn(List.of(deputyPlamondon, deputyPlamondonOtherDistrict));
+
+        Optional<Assignment> assignment = this.deputyFinder.findByCompleteNameAndDistrict("Paul St-Pierre Plamondon (Camille-Laurin)");
+
+        verify(errorHandlerMock).assertLessThanEquals(eq(1), eq(List.of(deputyPlamondon)), ArgumentMatchers.<Supplier<LoadingException>>any());
+        verify(errorHandlerMock).assertNotNull(same(assignmentPlamondon), ArgumentMatchers.<Supplier<LoadingException>>any());
+        assertSame(assignmentPlamondon, assignment.orElseThrow());
     }
 
     @Test
