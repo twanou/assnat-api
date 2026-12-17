@@ -54,7 +54,7 @@ public class DeputyFinder implements ApplicationListener<ClearCacheEvent> {
     private String normalizeName(String value) {
         return value == null
                 ? ""
-                : value.replaceAll("[\\s\\u002D\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]", "");
+                : value.replaceAll("[\\s\\u0027\\u2019\\u002D\\u2010\\u2011\\u2012\\u2013\\u2014\\u2212]", "");
     }
 
     //M. Paul St-Pierre Plamondon

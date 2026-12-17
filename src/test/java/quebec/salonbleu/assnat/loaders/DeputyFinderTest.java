@@ -73,6 +73,20 @@ class DeputyFinderTest {
     }
 
     @Test
+    void findByCompleteNameAndDistrictIgnoresApostrophes() {
+        Deputy deputy = Deputy.builder().id(TestUUID.ID1).firstName("Marie").lastName("Tremblay").lastDistrict("L'Assomption").build();
+        Assignment assignment = Assignment.builder().deputyId(TestUUID.ID1).partyId(TestUUID.ID2).districtId(TestUUID.ID3).build();
+        when(assignmentRepositoryMock.findByEndDate(null)).thenReturn(List.of(assignment));
+        when(deputyRepositoryMock.findAllById(anyList())).thenReturn(List.of(deputy));
+
+        Optional<Assignment> result = this.deputyFinder.findByCompleteNameAndDistrict("Marie Tremblay (L’Assomption)");
+
+        verify(errorHandlerMock).assertLessThanEquals(eq(1), eq(List.of(deputy)), ArgumentMatchers.<Supplier<LoadingException>>any());
+        verify(errorHandlerMock).assertNotNull(same(assignment), ArgumentMatchers.<Supplier<LoadingException>>any());
+        assertSame(assignment, result.orElseThrow());
+    }
+
+    @Test
     void findByLastName() {
         Deputy deputyParizeau = Deputy.builder().id(TestUUID.ID1).title("M.").firstName("Jacques").lastName("Parizeau").build();
         Assignment assignmentParizeau = Assignment.builder().deputyId(TestUUID.ID1).partyId(TestUUID.ID2).districtId(TestUUID.ID3).build();
